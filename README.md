@@ -50,14 +50,3 @@ A high-performance mock test examination platform built with **FastAPI** (Python
    ```
    > The frontend will map to `http://localhost:5173`. Any explicit backend fetch calls (`/submit-test`, etc.) will automatically proxy to the FastAPI port 8000 backend natively.
 
-## Deployment (GitHub)
-
-The directory is fully initialized. To push your final local updates, run the following commands in the root directory:
-
-```bash
-git add .
-git commit -m "feat: complete Abhyas AI v1 architecture with progressive loading"
-git branch -M main
-git remote add origin https://github.com/Manish-Jagtap7/Abhyas-AI.git
-git push -u origin main
-```

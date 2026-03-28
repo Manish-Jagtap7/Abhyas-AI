@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 
 export default function ResultDashboard({ result, onRetake, aiExplanations = {}, onSaveExplanation, localReports: initialReports = {}, onSaveReport, languageMode = 'English', onLanguageToggle }) {
   const { 
@@ -13,13 +13,15 @@ export default function ResultDashboard({ result, onRetake, aiExplanations = {},
   // Multi-Language Report Caching
   const [localReports, setLocalReports] = useState(initialReports)
   const [reportLoading, setReportLoading] = useState(false)
+  const fetchingRef = useRef({})
 
   // Fetch report on language change if not cached
   useEffect(() => {
     const fetchReport = async () => {
       const mode = languageMode.toLowerCase()
-      if (localReports[mode]) return // Already cached
+      if (localReports[mode] || fetchingRef.current[mode]) return // Already cached or currently fetching
 
+      fetchingRef.current[mode] = true
       setReportLoading(true)
       try {
         const res = await fetch('/generate-report', {
@@ -36,6 +38,7 @@ export default function ResultDashboard({ result, onRetake, aiExplanations = {},
       } catch (err) {
         console.error('Failed to translate report', err)
       } finally {
+        fetchingRef.current[mode] = false
         setReportLoading(false)
       }
     }

@@ -101,8 +101,8 @@ async def generate_ai_explanation(question_data: dict, language_mode: str = "eng
     payload = {
         "model": SARVAM_MODEL,
         "messages": messages,
-        "max_tokens": 4096,
-        "temperature": 0.7,
+        "max_tokens": 15000,
+        "temperature": 0.4,
     }
 
     try:
@@ -130,6 +130,8 @@ async def generate_ai_explanation(question_data: dict, language_mode: str = "eng
                 raw_text = content or data.get("choices", [{}])[0].get("message", {}).get("reasoning_content", "")
                 if "<think>" in raw_text:
                     raw_text = raw_text.replace("<think>", "").replace("</think>", "").strip()
+                # Clean up partially formulated json schema brackets/quotes
+                raw_text = re.sub(r'["{}\[\]\\]', '', raw_text).replace('detailed_explanation:', '').strip()
                 return {
                     "detailed_explanation": raw_text[:3000] + "...\n\n[Explanation truncated due to AI generation limits]" if raw_text else fallback["detailed_explanation"],
                     "quick_tip": "Review the partial derivation above." 
@@ -209,8 +211,8 @@ async def generate_final_report(analysis_data: dict, language_mode: str = "engli
     payload = {
         "model": SARVAM_MODEL,
         "messages": messages,
-        "max_tokens": 4096,
-        "temperature": 0.7,
+        "max_tokens": 15000,
+        "temperature": 0.4,
     }
 
     try:
@@ -237,6 +239,9 @@ async def generate_final_report(analysis_data: dict, language_mode: str = "engli
                 raw_text = content or data.get("choices", [{}])[0].get("message", {}).get("reasoning_content", "")
                 if "<think>" in raw_text:
                     raw_text = raw_text.replace("<think>", "").replace("</think>", "").strip()
+                # Clean up partially formulated json strings
+                raw_text = re.sub(r'["{}\[\]\\]', '', raw_text)
+                raw_text = re.sub(r'(summary|strengths|weaknesses|time_analysis|recommendations)\s*:', '\n', raw_text).strip()
                 return {
                     "summary": raw_text[:2000] + "...\n\n[Report truncated by AI]" if raw_text else fallback["summary"],
                     "strengths": fallback["strengths"],

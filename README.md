@@ -1,3 +1,6 @@
+this was a hackathon project 
+
+
 # Abhyas AI Platform
 
 A high-performance mock test examination platform built with **FastAPI** (Python backend) and **React + Vite** (JavaScript frontend). The platform features an intelligent multi-lingual AI Mentor (powered by Sarvam-105b) that dynamically scores tests, isolates weaknesses, and dynamically derives mathematically complex problem explanations in real-time.
